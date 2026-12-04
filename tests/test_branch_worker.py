@@ -2493,12 +2493,23 @@ class TestBaseBrokenCIStatus(unittest.IsolatedAsyncioTestCase):
                 self._make_job("test", "success"),
             ],
         )
+        cancelled_run = self._make_run(
+            2,
+            "Build and Test",
+            "cancelled",
+            jobs=[
+                self._make_job("build", "cancelled"),
+                self._make_job("test", "cancelled"),
+            ],
+        )
         branch_mock = MagicMock()
         branch_mock.commit.sha = "deadbeef"
 
         with (
             patch.object(bw.repo, "get_branch", return_value=branch_mock) as get_branch,
-            patch.object(bw.repo, "get_workflow_runs", return_value=[run]),
+            patch.object(
+                bw.repo, "get_workflow_runs", return_value=[run, cancelled_run]
+            ),
         ):
             bw.refresh_base_ci_status()
 

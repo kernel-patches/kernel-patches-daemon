@@ -846,7 +846,11 @@ class BranchWorker(GithubConnector):
             head_sha=head_sha,
         ):
             for job in run.jobs():
-                base_ci_status[job.name] = gh_conclusion_to_status(job.conclusion)
+                status = gh_conclusion_to_status(job.conclusion)
+                # A cancelled or unfinished duplicate run must not hide the
+                # result of a completed one.
+                if status != Status.PENDING:
+                    base_ci_status[job.name] = status
 
         logger.info(
             f"Refreshed base CI status for {self.repo_branch}: {base_ci_status}"
